@@ -9,9 +9,13 @@ struct WheelColorPicker: View {
     @State private var s = 0.0
     @State private var v = 1.0
 
-    init(_ title: String, color: Binding<RGB>) {
+    /// 使用者在色盤上拖曳或調亮度時呼叫(程式改色不會觸發),讓呼叫端可以即時套用到設備。
+    var onUserChange: (() -> Void)?
+
+    init(_ title: String, color: Binding<RGB>, onUserChange: (() -> Void)? = nil) {
         self.title = title
         _color = color
+        self.onUserChange = onUserChange
     }
 
     private let diameter: CGFloat = 220
@@ -78,7 +82,7 @@ struct WheelColorPicker: View {
         .frame(maxWidth: .infinity)
     }
 
-    private func push() { color = RGB.hsv(h, s, v) }
+    private func push() { color = RGB.hsv(h, s, v); onUserChange?() }
 
     private func sync(from c: RGB) {
         let x = c.hsv

@@ -127,6 +127,19 @@ final class LightController: ObservableObject {
         ble?.setLight(kind.mode(settings.solid.scaled(settings.brightness)))
     }
 
+    private var colorDebounce: DispatchWorkItem?
+
+    /// 色盤選了新顏色(settings.solid 已經改好):目前是常亮 / 單色呼吸就照原模式套用,否則改成常亮。
+    /// 拖曳時會連續觸發,延遲 0.25 秒只送最後一次,避免塞滿藍牙寫入佇列。
+    func applyPickedColor() {
+        colorDebounce?.cancel()
+        let kind: HardwareLight
+        if case .hardware(let k) = active, k.usesColor { kind = k } else { kind = .solid }
+        let w = DispatchWorkItem { [weak self] in self?.applyHardware(kind) }
+        colorDebounce = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: w)
+    }
+
     func start(_ e: SoftwareEffect) { begin(.software(e)) }
     func startTempLinked() { begin(.tempLinked) }
     func startLevelLinked() { begin(.levelLinked) }

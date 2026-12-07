@@ -54,7 +54,7 @@ struct LightView: View {
                 }
             }
             VStack(alignment: .leading, spacing: 12) {
-                WheelColorPicker("顏色", color: $light.settings.solid).font(.headline)
+                WheelColorPicker("顏色", color: $light.settings.solid, onUserChange: { light.applyPickedColor() }).font(.headline)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 5), spacing: 10) {
                     ForEach(CoolerProtocol.lightPresets) { p in
                         let c = RGB(r: p.r, g: p.g, b: p.b)
@@ -65,7 +65,7 @@ struct LightView: View {
                             .accessibilityLabel(p.name)
                     }
                 }
-                Text("點按=常亮,長按=單色呼吸。也可用右上角取色器選任意顏色。")
+                Text("點按=常亮,長按=單色呼吸。點右上角的色票會展開圓形色盤,拖曳即時套用。")
                     .font(.caption).foregroundStyle(.white.opacity(0.6))
             }
             .foregroundStyle(.white).glassCard()
