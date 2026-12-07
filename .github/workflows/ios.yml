@@ -4,7 +4,7 @@ permissions:
   contents: write      # 發佈 Release(App 內更新提示讀取)
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15-intel   # macos-latest(arm64)目前排不到機器;Intel 版另有容量
     steps:
       - uses: actions/checkout@v4
       - run: brew install xcodegen && xcodegen generate
