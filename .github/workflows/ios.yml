@@ -7,6 +7,12 @@ jobs:
     runs-on: macos-15-intel   # macos-latest(arm64)目前排不到機器;Intel 版另有容量
     steps:
       - uses: actions/checkout@v4
+      - name: Select newest Xcode (Liquid Glass needs the iOS 26 SDK / Swift 6.2)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+          swift --version
       - run: brew install xcodegen && xcodegen generate
       - name: Pick simulator
         run: |
